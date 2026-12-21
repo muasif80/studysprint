@@ -34,8 +34,10 @@ describe("answerCardAction", () => {
   });
 
   it("rejects an answer that is not correct or wrong without touching the database", async () => {
-    const result = await answerCardAction("c1", "maybe");
-    expect(result.ok).toBe(false);
+    await expect(answerCardAction("c1", "maybe")).resolves.toEqual({
+      ok: false,
+      error: "Answer must be correct or wrong",
+    });
     expect(mocks.getCard).not.toHaveBeenCalled();
   });
 
