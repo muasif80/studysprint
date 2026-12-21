@@ -29,14 +29,20 @@ export function applyAnswer(box: number, answer: Answer): Box {
     throw new RangeError(`Box must be an integer from ${MIN_BOX} to ${MAX_BOX}, got ${box}`);
   }
   if (answer === "wrong") return MIN_BOX;
-  return Math.min(box + 1, MAX_BOX) as Box;
+  if (answer === "correct") return Math.min(box + 1, MAX_BOX) as Box;
+  throw new RangeError(`Answer must be "correct" or "wrong", got ${String(answer)}`);
 }
 
+/**
+ * Older first. Date.parse keeps milliseconds only, so equal (or unparseable) stamps fall back to
+ * the ISO strings themselves, which still order correctly down to the microsecond.
+ */
 function compareCreated(a: string, b: string): number {
   const ta = Date.parse(a);
   const tb = Date.parse(b);
-  if (Number.isNaN(ta) || Number.isNaN(tb)) return a.localeCompare(b);
-  return ta - tb;
+  const byTime = Number.isNaN(ta) || Number.isNaN(tb) ? 0 : ta - tb;
+  if (byTime !== 0) return byTime;
+  return a < b ? -1 : a > b ? 1 : 0;
 }
 
 /** Rule 4: box ascending, then created_at ascending, then id. Does not mutate the input. */

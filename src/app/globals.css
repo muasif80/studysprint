@@ -23,6 +23,8 @@ body {
 body {
   color: var(--color-ink);
   font-family: var(--font-sans);
+  /* Deck names and card text are free text: a long unbroken word must wrap, not overflow. */
+  overflow-wrap: anywhere;
 }
 
 @layer components {

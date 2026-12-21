@@ -16,6 +16,11 @@ export type StudyCardView = {
 
 type Props = { deckId: string; deckName: string; cards: StudyCardView[] };
 
+const SAVE_FAILED = "Could not save right now. Please try again in a moment.";
+// The grading buttons take the place of Reveal, so for the length of the flip they stay
+// disabled: a double tap on Reveal must never grade the card.
+const ARM_DELAY_MS = 450;
+
 export function StudySession({ deckId, deckName, cards }: Props) {
   // Cards arrive already in study order (box, then oldest first). Boxes update as we answer.
   const [boxes, setBoxes] = useState<Record<string, number>>(() =>
@@ -24,23 +29,40 @@ export function StudySession({ deckId, deckName, cards }: Props) {
   const [state, dispatch] = useReducer(reduceSession, cards.map((c) => c.id), startSession);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [arming, setArming] = useState(false);
+  const armTimer = useRef<number | null>(null);
   const revealRef = useRef<HTMLButtonElement>(null);
   const gotItRef = useRef<HTMLButtonElement>(null);
 
   const currentId = currentCardId(state);
   const current = currentId ? cards.find((c) => c.id === currentId) : undefined;
 
+  useEffect(() => () => window.clearTimeout(armTimer.current ?? undefined), []);
+
   // Keep keyboard focus on the next thing to press: the grading pair after Reveal, Reveal after grading.
   useEffect(() => {
-    if (state.finished) return;
+    if (state.finished || arming) return;
     (state.revealed ? gotItRef : revealRef).current?.focus({ preventScroll: true });
-  }, [state.revealed, state.index, state.finished]);
+  }, [state.revealed, state.index, state.finished, arming]);
+
+  function reveal() {
+    dispatch({ type: "reveal" });
+    setArming(true);
+    armTimer.current = window.setTimeout(() => setArming(false), ARM_DELAY_MS);
+  }
 
   function answer(value: Answer) {
-    if (!current || pending) return;
+    if (!current || pending || arming) return;
     const cardId = current.id;
     startTransition(async () => {
-      const result = await answerCardAction(cardId, value);
+      let result: Awaited<ReturnType<typeof answerCardAction>>;
+      try {
+        result = await answerCardAction(cardId, value);
+      } catch (cause) {
+        console.error("answerCardAction threw", cause);
+        setError(SAVE_FAILED);
+        return;
+      }
       if (!result.ok) {
         setError(result.error);
         return;
@@ -82,15 +104,15 @@ export function StudySession({ deckId, deckName, cards }: Props) {
           />
           {state.revealed ? (
             <div className="grid grid-cols-2 gap-3">
-              <button type="button" disabled={pending} onClick={() => answer("wrong")} className="btn btn-missed btn-lg">
+              <button type="button" disabled={pending || arming} onClick={() => answer("wrong")} className="btn btn-missed btn-lg">
                 Missed it
               </button>
-              <button ref={gotItRef} type="button" disabled={pending} onClick={() => answer("correct")} className="btn btn-primary btn-lg">
+              <button ref={gotItRef} type="button" disabled={pending || arming} onClick={() => answer("correct")} className="btn btn-primary btn-lg">
                 Got it
               </button>
             </div>
           ) : (
-            <button ref={revealRef} type="button" onClick={() => dispatch({ type: "reveal" })} className="btn btn-primary btn-lg w-full">
+            <button ref={revealRef} type="button" onClick={reveal} className="btn btn-primary btn-lg w-full">
               Reveal answer
             </button>
           )}

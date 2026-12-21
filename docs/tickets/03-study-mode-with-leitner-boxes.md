@@ -38,3 +38,14 @@ deck page also shows how many cards sit in each box.
   summary counts; Study again starts with the missed card; reload starts from the stored boxes;
   empty deck shows the disabled "Add a card first"; per-box counts update after a session.
 - `npm test` now runs 42 tests across validation, Leitner, session and format helpers.
+- Review of this ticket (fresh-context reviewer, 2026-12-21) asked for changes; fixed on the
+  `ticket-4` branch right after the UI pass: grading buttons stay disabled for the length of the
+  flip so a double tap on Reveal cannot grade the card; a thrown (not returned) failure from the
+  answer action now shows the inline message instead of unmounting the screen; focus moves to
+  Got it after Reveal and back to Reveal for the next card; long unbroken words wrap instead of
+  overflowing at 360 px; `applyAnswer` rejects anything but "correct" or "wrong" (test added);
+  same-millisecond cards order by their microseconds (test added); page revalidation is best
+  effort so a saved write is never reported as failed; the uuid check lives in one helper
+  (`src/lib/ids.ts`, tests added). Accepted as is, with reasons: a card that disappears mid
+  session cannot happen today because the app has no delete; two tabs grading the same card at
+  once is a single-learner app edge case the PRD does not cover.

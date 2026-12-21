@@ -1,6 +1,7 @@
 // Data access for cards. Server-only (imports the server Supabase client).
 // Callers validate input first; this module only talks to the database.
 
+import { isUuid } from "@/lib/ids";
 import { getSupabase } from "@/lib/supabase/server";
 
 export type Card = {
@@ -44,11 +45,9 @@ export async function listCards(deckId: string): Promise<Card[]> {
   return ((data ?? []) as CardRow[]).map(toCard);
 }
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 /** One card by id, or null when the id is not a uuid or no card has it. */
 export async function getCard(id: string): Promise<Card | null> {
-  if (!UUID_PATTERN.test(id)) return null;
+  if (!isUuid(id)) return null;
   const { data, error } = await getSupabase()
     .from("cards")
     .select("id, deck_id, front, back, box, created_at")
