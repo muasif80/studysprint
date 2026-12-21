@@ -57,10 +57,27 @@ export async function getCard(id: string): Promise<Card | null> {
   return data ? toCard(data as CardRow) : null;
 }
 
-/** Store a new box for a card. The caller computes the box with the Leitner rules. */
-export async function updateCardBox(id: string, box: number): Promise<void> {
-  const { error } = await getSupabase().from("cards").update({ box }).eq("id", id);
+/** Thrown when a card's box is no longer the one that was read, for example from another tab. */
+export class CardChangedError extends Error {
+  constructor(id: string) {
+    super(`Card ${id} changed since it was read`);
+    this.name = "CardChangedError";
+  }
+}
+
+/**
+ * Store a new box for a card. The caller computes the box with the Leitner rules.
+ * Compare and set: the write only lands if the card still has the box that was read.
+ */
+export async function updateCardBox(id: string, box: number, fromBox: number): Promise<void> {
+  const { data, error } = await getSupabase()
+    .from("cards")
+    .update({ box })
+    .eq("id", id)
+    .eq("box", fromBox)
+    .select("id");
   if (error) throw new Error(`Could not update card: ${error.message}`);
+  if (!data || data.length === 0) throw new CardChangedError(id);
 }
 
 /** Insert a card into box 1. Input must already be validated. */

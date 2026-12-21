@@ -39,3 +39,15 @@ changes: the tests from tickets 1 to 3 pass unchanged.
   Study, Reveal, Got it and Missed it are 56 px tall, the back face is absent from the DOM until
   Reveal, focus moves to Got it after Reveal, and the first tab stop shows a focus ring. Contrast
   measured for every text and background pair: lowest is 5.5:1 (muted on paper, rule on paper).
+- Review of this ticket (fresh-context reviewer, 2026-12-21) asked for changes, all fixed in the
+  follow-up commit: zero counts in the box row had been set at 60 percent opacity (2.6:1) and now
+  use the full muted colour (6.2:1); text links are 44 px tall tap targets; the double-tap guard
+  after Reveal is 600 ms and the second click of a double click is ignored outright; the revealed
+  answer is announced through a polite live region; focus lands on the summary heading when the
+  session ends and on the error message when a save fails; the page no longer steals focus on
+  first render; the grading pair keeps full opacity while it is briefly inert; inputs show an
+  outline on focus; the answer action is covered by tests (server-side box, bad answer, write
+  failure, revalidation failure, missing card, and a compare-and-set conflict when the same card
+  is graded in another tab). Accepted as is: Fraunces is a second Google Fonts fetch at build
+  time (one font, documented in layout.tsx); the red token also marks error text and the Missed
+  it count, which is the conventional meaning of that colour.

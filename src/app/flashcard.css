@@ -1,0 +1,71 @@
+/* The flashcard: a ruled index card, the deck behind it, and the flip that answers Reveal.
+   Imported into the components layer from globals.css. */
+
+/* Ruled lines every 2.5rem and a red rule under the first band. */
+.index-card {
+  --gap: 2.5rem;
+  position: relative;
+  border: 1px solid var(--color-line);
+  border-radius: 0.5rem;
+  background-color: var(--color-card);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(var(--gap) - 1px),
+    var(--color-line) calc(var(--gap) - 1px) var(--gap)
+  );
+  background-position: 0 0.25rem;
+}
+.index-card::before {
+  content: "";
+  position: absolute;
+  inset: 2.75rem 0 auto 0;
+  height: 2px;
+  background: var(--color-rule);
+  opacity: 0.85;
+}
+
+/* Two more cards peeking out behind the current one: the rest of the deck. */
+.deck-stack {
+  position: relative;
+  isolation: isolate;
+}
+.deck-stack::before,
+.deck-stack::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid var(--color-line);
+  border-radius: 0.5rem;
+  background: var(--color-card);
+  transform: translate(6px, 6px);
+}
+.deck-stack::after {
+  transform: translate(12px, 12px);
+  opacity: 0.7;
+}
+
+/* Both faces share one grid cell; the card turns over on Reveal. */
+.flip-scene {
+  perspective: 1400px;
+}
+.flip-card {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.flip-card.is-flipped {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+}
+.flip-back {
+  transform: rotateY(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .flip-card {
+    transition: none;
+  }
+}

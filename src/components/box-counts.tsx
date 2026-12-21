@@ -12,7 +12,7 @@ export function BoxCounts({ cards }: { cards: readonly StudyCard[] }) {
           className="flex flex-col items-center gap-1 rounded-lg border border-line bg-card py-3"
         >
           <span className="text-xs font-medium text-muted">Box {box}</span>
-          <span className={`text-2xl font-semibold ${counts[box] > 0 ? "text-ink" : "text-muted/60"}`}>
+          <span className={`text-2xl ${counts[box] > 0 ? "font-semibold text-ink" : "font-normal text-muted"}`}>
             {counts[box]}
           </span>
         </li>

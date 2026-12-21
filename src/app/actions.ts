@@ -5,7 +5,7 @@
 // Database failures are caught and returned as messages so the form keeps the typed values.
 
 import { revalidatePath } from "next/cache";
-import { createCard, getCard, updateCardBox } from "@/lib/cards";
+import { CardChangedError, createCard, getCard, updateCardBox } from "@/lib/cards";
 import { createDeck, getDeck } from "@/lib/decks";
 import { applyAnswer, isAnswer } from "@/lib/leitner";
 import { validateCard, validateDeckName, type CardErrors } from "@/lib/validation";
@@ -101,9 +101,12 @@ export async function answerCardAction(cardId: string, answer: string): Promise<
     const card = await getCard(cardId);
     if (!card) return { ok: false, error: "This card no longer exists." };
     const box = applyAnswer(card.box, answer);
-    await updateCardBox(card.id, box);
+    await updateCardBox(card.id, box, card.box);
     saved = { deckId: card.deckId, box };
   } catch (cause) {
+    if (cause instanceof CardChangedError) {
+      return { ok: false, error: "This card changed in another tab. Reload the page to continue." };
+    }
     console.error("answerCardAction failed", cause);
     return { ok: false, error: SAVE_FAILED };
   }
