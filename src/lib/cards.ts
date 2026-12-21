@@ -44,6 +44,26 @@ export async function listCards(deckId: string): Promise<Card[]> {
   return ((data ?? []) as CardRow[]).map(toCard);
 }
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** One card by id, or null when the id is not a uuid or no card has it. */
+export async function getCard(id: string): Promise<Card | null> {
+  if (!UUID_PATTERN.test(id)) return null;
+  const { data, error } = await getSupabase()
+    .from("cards")
+    .select("id, deck_id, front, back, box, created_at")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error(`Could not load card: ${error.message}`);
+  return data ? toCard(data as CardRow) : null;
+}
+
+/** Store a new box for a card. The caller computes the box with the Leitner rules. */
+export async function updateCardBox(id: string, box: number): Promise<void> {
+  const { error } = await getSupabase().from("cards").update({ box }).eq("id", id);
+  if (error) throw new Error(`Could not update card: ${error.message}`);
+}
+
 /** Insert a card into box 1. Input must already be validated. */
 export async function createCard(deckId: string, front: string, back: string): Promise<Card> {
   const { data, error } = await getSupabase()
