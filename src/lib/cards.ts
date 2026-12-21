@@ -1,6 +1,7 @@
 // Data access for cards. Server-only (imports the server Supabase client).
 // Callers validate input first; this module only talks to the database.
 
+import { isUuid } from "@/lib/ids";
 import { getSupabase } from "@/lib/supabase/server";
 
 export type Card = {
@@ -44,11 +45,9 @@ export async function listCards(deckId: string): Promise<Card[]> {
   return ((data ?? []) as CardRow[]).map(toCard);
 }
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 /** One card by id, or null when the id is not a uuid or no card has it. */
 export async function getCard(id: string): Promise<Card | null> {
-  if (!UUID_PATTERN.test(id)) return null;
+  if (!isUuid(id)) return null;
   const { data, error } = await getSupabase()
     .from("cards")
     .select("id, deck_id, front, back, box, created_at")
@@ -58,10 +57,27 @@ export async function getCard(id: string): Promise<Card | null> {
   return data ? toCard(data as CardRow) : null;
 }
 
-/** Store a new box for a card. The caller computes the box with the Leitner rules. */
-export async function updateCardBox(id: string, box: number): Promise<void> {
-  const { error } = await getSupabase().from("cards").update({ box }).eq("id", id);
+/** Thrown when a card's box is no longer the one that was read, for example from another tab. */
+export class CardChangedError extends Error {
+  constructor(id: string) {
+    super(`Card ${id} changed since it was read`);
+    this.name = "CardChangedError";
+  }
+}
+
+/**
+ * Store a new box for a card. The caller computes the box with the Leitner rules.
+ * Compare and set: the write only lands if the card still has the box that was read.
+ */
+export async function updateCardBox(id: string, box: number, fromBox: number): Promise<void> {
+  const { data, error } = await getSupabase()
+    .from("cards")
+    .update({ box })
+    .eq("id", id)
+    .eq("box", fromBox)
+    .select("id");
   if (error) throw new Error(`Could not update card: ${error.message}`);
+  if (!data || data.length === 0) throw new CardChangedError(id);
 }
 
 /** Insert a card into box 1. Input must already be validated. */

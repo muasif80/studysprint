@@ -2,6 +2,7 @@
 // Callers validate input first; this module only talks to the database.
 
 import { embeddedCount } from "@/lib/format";
+import { isUuid } from "@/lib/ids";
 import { getSupabase } from "@/lib/supabase/server";
 
 export type DeckSummary = {
@@ -36,11 +37,9 @@ export async function listDecks(): Promise<DeckSummary[]> {
 
 export type Deck = { id: string; name: string; createdAt: string };
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 /** One deck by id, or null when the id is not a uuid or no deck has it. */
 export async function getDeck(id: string): Promise<Deck | null> {
-  if (!UUID_PATTERN.test(id)) return null;
+  if (!isUuid(id)) return null;
   const { data, error } = await getSupabase()
     .from("decks")
     .select("id, name, created_at")

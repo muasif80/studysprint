@@ -28,6 +28,10 @@ describe("applyAnswer", () => {
     expect(() => applyAnswer(0, "correct")).toThrow(RangeError);
     expect(() => applyAnswer(MAX_BOX + 1, "wrong")).toThrow(RangeError);
   });
+
+  it("rejects an answer that is neither correct nor wrong instead of promoting", () => {
+    expect(() => applyAnswer(2, "maybe" as unknown as "correct")).toThrow(RangeError);
+  });
 });
 
 describe("orderForStudy and nextCard", () => {
@@ -47,6 +51,14 @@ describe("orderForStudy and nextCard", () => {
       card("older", 1, "2026-01-01T00:00:00Z"),
     ];
     expect(orderForStudy(cards).map((c) => c.id)).toEqual(["older", "newer"]);
+  });
+
+  it("orders cards created in the same millisecond by their microseconds, not by id", () => {
+    const cards = [
+      card("a", 1, "2026-01-01T00:00:00.000200+00:00"),
+      card("b", 1, "2026-01-01T00:00:00.000100+00:00"),
+    ];
+    expect(orderForStudy(cards).map((c) => c.id)).toEqual(["b", "a"]);
   });
 
   it("breaks a full tie by id so the order is total", () => {

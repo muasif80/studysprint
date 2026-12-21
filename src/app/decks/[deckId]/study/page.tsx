@@ -13,10 +13,10 @@ export default async function StudyPage({ params }: PageProps<"/decks/[deckId]/s
   const cards = await listCards(deck.id);
   if (cards.length === 0) {
     return (
-      <main className="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 py-16 text-center">
-        <h1 className="text-2xl font-bold text-ink">Add a card first</h1>
+      <main className="mx-auto flex w-full max-w-xl flex-col gap-4 px-5 py-16">
+        <h1 className="font-display text-3xl text-ink">Add a card first</h1>
         <p className="text-muted">This deck has no cards yet, so there is nothing to study.</p>
-        <Link href={`/decks/${deck.id}`} className="font-medium text-accent-dark hover:underline">
+        <Link href={`/decks/${deck.id}`} className="link self-start">
           Back to deck
         </Link>
       </main>

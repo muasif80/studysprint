@@ -9,21 +9,18 @@ export default function AppError({ error, reset }: { error: Error; reset: () => 
   }, [error]);
 
   return (
-    <main className="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 py-16 text-center">
-      <h1 className="text-2xl font-bold text-ink">Something went wrong</h1>
+    <main className="mx-auto flex w-full max-w-xl flex-col gap-4 px-5 py-16">
+      <h1 className="font-display text-3xl text-ink">Something went wrong</h1>
       <p className="text-muted">
-        StudySprint could not reach its database. If the Supabase project was paused after a
-        quiet spell, restore it from the Supabase dashboard and try again.
+        StudySprint hit an error it could not recover from. Try again; if it keeps happening the
+        database may be unreachable, and a Supabase project paused after a quiet spell can be
+        restored from its dashboard.
       </p>
-      <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-        <button
-          type="button"
-          onClick={reset}
-          className="min-h-11 rounded-lg bg-accent px-5 font-semibold text-white hover:bg-accent-dark focus:outline-none focus:ring-2 focus:ring-accent/40"
-        >
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <button type="button" onClick={reset} className="btn btn-primary">
           Try again
         </button>
-        <Link href="/" className="min-h-11 content-center font-medium text-accent-dark hover:underline">
+        <Link href="/" className="link self-start sm:self-auto">
           Back to all decks
         </Link>
       </div>
