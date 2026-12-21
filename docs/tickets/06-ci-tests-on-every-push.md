@@ -7,12 +7,12 @@ locally. The README shows the workflow status badge.
 
 **Blocked by:** 01 (App skeleton, create a deck, list decks).
 
-**Status:** in-progress
+**Status:** done
 
 - [x] A GitHub Actions workflow runs on push and pull_request for all branches.
 - [x] Steps: checkout, Node 22 with npm cache, `npm ci`, `npm run lint`, `npm test`, `npm run build`.
 - [x] The build step needs no secrets (the Supabase client is created lazily, so `next build` passes without env vars).
-- [ ] The workflow is green on `main` after merge.
+- [x] The workflow is green on `main` after merge (run 50730481335, 42 s, 55 tests).
 - [x] README shows the status badge.
 
 ## Comments
