@@ -8,18 +8,26 @@ once when both are wrong, and saves nothing.
 
 **Blocked by:** 01 (App skeleton, create a deck, list decks).
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Deck page shows the deck name and every card with front, back and box, oldest first.
-- [ ] Submitting front "hola" and back "hello" shows the card in box 1 and the home page shows "1 card" (AC-C1).
-- [ ] Empty front shows "Front is required"; empty back shows "Back is required" (AC-C2, AC-C3).
-- [ ] 201-character back shows "Back must be 200 characters or fewer"; same rule for front; exactly 200 is accepted (AC-C4).
-- [ ] Fronts and backs are trimmed; whitespace-only counts as empty (AC-C5).
-- [ ] Both messages show at once when both fields are invalid (AC-C6).
-- [ ] Validation runs in the server action before any write, using the shared validation module.
-- [ ] Tests at the validation seam cover: empty front, empty back, whitespace-only front, 201-character back, exactly 200 accepted, both invalid at once.
-- [ ] Unknown deck id shows the Next.js not-found page.
+- [x] Deck page shows the deck name and every card with front, back and box, oldest first.
+- [x] Submitting front "hola" and back "hello" shows the card in box 1 and the home page shows "1 card" (AC-C1).
+- [x] Empty front shows "Front is required"; empty back shows "Back is required" (AC-C2, AC-C3).
+- [x] 201-character back shows "Back must be 200 characters or fewer"; same rule for front; exactly 200 is accepted (AC-C4).
+- [x] Fronts and backs are trimmed; whitespace-only counts as empty (AC-C5).
+- [x] Both messages show at once when both fields are invalid (AC-C6).
+- [x] Validation runs in the server action before any write, using the shared validation module.
+- [x] Tests at the validation seam cover: empty front, empty back, whitespace-only front, 201-character back, exactly 200 accepted, both invalid at once (9 tests).
+- [x] Unknown deck id shows the not-found page (also for ids that are not uuids).
 
 ## Comments
 
 - Seam: validation module (`validateCard`). Form wiring checked by hand in dev.
+- 2026-12-21: built on branch `ticket-2`. Tests first (9 red: `validateCard is not a function`), then
+  green with 16 tests total. Lint and `next build` pass. Playwright against the dev server: both
+  messages at once, the 201-character message, the front keeps its value after an error, the card
+  lands in box 1, inputs clear, the home page shows "1 card", unknown and malformed ids show the
+  not-found page.
+- Note: with Cache Components the static shell streams first, so the not-found page for an unknown
+  deck arrives with HTTP 200 rather than 404. The UI is right; the status code is a known trade-off
+  of partial prerendering and is left as is for the MVP.

@@ -32,6 +32,23 @@ export async function listDecks(): Promise<DeckSummary[]> {
   }));
 }
 
+export type Deck = { id: string; name: string; createdAt: string };
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** One deck by id, or null when the id is not a uuid or no deck has it. */
+export async function getDeck(id: string): Promise<Deck | null> {
+  if (!UUID_PATTERN.test(id)) return null;
+  const { data, error } = await getSupabase()
+    .from("decks")
+    .select("id, name, created_at")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error(`Could not load deck: ${error.message}`);
+  if (!data) return null;
+  return { id: data.id, name: data.name, createdAt: data.created_at };
+}
+
 export async function createDeck(name: string): Promise<{ id: string }> {
   const { data, error } = await getSupabase()
     .from("decks")

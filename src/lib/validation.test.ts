@@ -1,5 +1,70 @@
 import { describe, expect, it } from "vitest";
-import { validateDeckName } from "@/lib/validation";
+import { validateCard, validateDeckName } from "@/lib/validation";
+
+describe("validateCard", () => {
+  it("accepts a valid card and trims both sides", () => {
+    expect(validateCard({ front: " hola ", back: "hello " })).toEqual({
+      ok: true,
+      front: "hola",
+      back: "hello",
+    });
+  });
+
+  it("rejects an empty front with 'Front is required'", () => {
+    expect(validateCard({ front: "", back: "hello" })).toEqual({
+      ok: false,
+      errors: { front: "Front is required" },
+    });
+  });
+
+  it("rejects an empty back with 'Back is required'", () => {
+    expect(validateCard({ front: "hola", back: "" })).toEqual({
+      ok: false,
+      errors: { back: "Back is required" },
+    });
+  });
+
+  it("treats a whitespace-only front as empty", () => {
+    expect(validateCard({ front: "   ", back: "hello" })).toEqual({
+      ok: false,
+      errors: { front: "Front is required" },
+    });
+  });
+
+  it("rejects a 201-character back", () => {
+    expect(validateCard({ front: "hola", back: "b".repeat(201) })).toEqual({
+      ok: false,
+      errors: { back: "Back must be 200 characters or fewer" },
+    });
+  });
+
+  it("rejects a 201-character front", () => {
+    expect(validateCard({ front: "f".repeat(201), back: "hello" })).toEqual({
+      ok: false,
+      errors: { front: "Front must be 200 characters or fewer" },
+    });
+  });
+
+  it("accepts exactly 200 characters on both sides", () => {
+    const front = "f".repeat(200);
+    const back = "b".repeat(200);
+    expect(validateCard({ front, back })).toEqual({ ok: true, front, back });
+  });
+
+  it("reports both errors at once when both sides are invalid", () => {
+    expect(validateCard({ front: "", back: "" })).toEqual({
+      ok: false,
+      errors: { front: "Front is required", back: "Back is required" },
+    });
+  });
+
+  it("treats missing values as empty", () => {
+    expect(validateCard({ front: null, back: undefined })).toEqual({
+      ok: false,
+      errors: { front: "Front is required", back: "Back is required" },
+    });
+  });
+});
 
 describe("validateDeckName", () => {
   it("accepts a normal name", () => {
