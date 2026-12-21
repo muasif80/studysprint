@@ -44,4 +44,7 @@ Package manager: npm.
 
 ## Live URL
 
-Added in ticket 05 once the first deploy is live.
+https://studysprint-livid.vercel.app
+
+Hosted on Vercel, data in Supabase. `SUPABASE_URL` and `SUPABASE_SECRET_KEY` are set as Vercel
+environment variables (production and preview) and never appear in this repository.
