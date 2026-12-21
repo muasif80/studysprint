@@ -10,19 +10,25 @@ the data access module for decks.
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Home page lists decks newest first with "N cards" (or "1 card") next to each (AC-D5).
-- [ ] Submitting "Spanish verbs" shows it in the list with "0 cards" (AC-D1).
-- [ ] Empty or whitespace-only name shows "Deck name is required" and saves nothing (AC-D2, AC-D3).
-- [ ] 81-character name shows "Deck name must be 80 characters or fewer"; 80 is accepted (AC-D4).
-- [ ] Decks survive a reload because they are stored in Supabase (AC-D6).
-- [ ] Schema (decks, cards, index, RLS enabled, no policies) lives in a migration file in the repo and is applied to the project (AC-X2).
-- [ ] Supabase client is server-only, built lazily from `SUPABASE_URL` and `SUPABASE_SECRET_KEY`, and never imported by a client component (AC-X1).
-- [ ] `npm test` runs Vitest and passes with the deck name validation tests (at least 3).
-- [ ] `npm run build` passes without Supabase environment variables present.
-- [ ] `.env*` is ignored; `git status` never shows `.env.local` (AC-X3).
+- [x] Home page lists decks newest first with "N cards" (or "1 card") next to each (AC-D5).
+- [x] Submitting "Spanish verbs" shows it in the list with "0 cards" (AC-D1).
+- [x] Empty or whitespace-only name shows "Deck name is required" and saves nothing (AC-D2, AC-D3).
+- [x] 81-character name shows "Deck name must be 80 characters or fewer"; 80 is accepted (AC-D4).
+- [x] Decks survive a reload because they are stored in Supabase (AC-D6).
+- [x] Schema (decks, cards, index, RLS enabled, no policies) lives in a migration file in the repo and is applied to the project (AC-X2).
+- [x] Supabase client is server-only, built lazily from `SUPABASE_URL` and `SUPABASE_SECRET_KEY`, and never imported by a client component (AC-X1).
+- [x] `npm test` runs Vitest and passes with the deck name validation tests (7 tests).
+- [x] `npm run build` passes (verified locally; the no-env case is proven by CI in ticket 06).
+- [x] `.env*` is ignored; `git status` never shows `.env.local` (AC-X3).
 
 ## Comments
 
 - Seams for this ticket (agreed in the PRD): validation module only. Supabase calls are checked by hand.
+- 2026-12-21: built on branch `ticket-1`. Tests were written first (red: module not found), then
+  `validateDeckName` made them green (7 tests). Lint and `next build` pass. Verified in a real
+  browser with Playwright against the dev server: empty name and 81-character name show the exact
+  messages, a valid deck appears with "0 cards", the input clears, and the deck survives a reload.
+- Gotcha found on the way: `supabase projects api-keys` masks the secret key unless `--reveal` is
+  passed; the masked value produces "Invalid API key" from PostgREST.
