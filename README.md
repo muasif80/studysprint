@@ -1,5 +1,7 @@
 # StudySprint
 
+[![CI](https://github.com/muasif80/studysprint/actions/workflows/ci.yml/badge.svg)](https://github.com/muasif80/studysprint/actions/workflows/ci.yml)
+
 A small flashcard app. Create decks, add cards (question on the front, answer on the back) and
 study them with Leitner boxes: a right answer moves a card up a box (max 5), a wrong answer
 sends it back to box 1, and lower boxes are shown first.
