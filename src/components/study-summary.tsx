@@ -20,7 +20,7 @@ export function StudySummary({ state, deckId, headingRef, onStudyAgain }: Props)
         id="summary-heading"
         ref={headingRef}
         tabIndex={-1}
-        className="font-display text-2xl text-ink outline-none"
+        className="font-display text-2xl text-ink focus-visible:outline-[3px] focus-visible:outline-accent focus-visible:outline-offset-4"
       >
         Session complete
       </h2>

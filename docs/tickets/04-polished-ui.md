@@ -36,8 +36,8 @@ changes: the tests from tickets 1 to 3 pass unchanged.
   error. Shared classes (btn, field, link, row-link, box-badge, index-card, flip) live in
   globals.css so each component stays short. No logic or test changed.
 - Verified with Playwright at 360 x 740 and 1280 x 800: no horizontal scroll on any screen,
-  Study, Reveal, Got it and Missed it are 56 px tall, the back face is absent from the DOM until
-  Reveal, focus moves to Got it after Reveal, and the first tab stop shows a focus ring. Contrast
+  Study, Reveal, Got it and Missed it are 56 px tall, the back face's text is absent from the
+  DOM until Reveal, focus moves to Got it after Reveal, and the first tab stop shows a focus ring. Contrast
   measured for every text and background pair: lowest is 5.5:1 (muted on paper, rule on paper).
 - Review of this ticket (fresh-context reviewer, 2026-12-21) asked for changes, all fixed in the
   follow-up commit: zero counts in the box row had been set at 60 percent opacity (2.6:1) and now
@@ -51,3 +51,10 @@ changes: the tests from tickets 1 to 3 pass unchanged.
   is graded in another tab). Accepted as is: Fraunces is a second Google Fonts fetch at build
   time (one font, documented in layout.tsx); the red token also marks error text and the Missed
   it count, which is the conventional meaning of that colour.
+- Third pass (same day): a repeated identical save failure now re-announces and refocuses the
+  message (the error is stored as a new object each time); the compare-and-set write has its
+  own tests with a stubbed query builder (`src/lib/cards.test.ts`); the double-click `detail`
+  check was dropped as redundant with the 600 ms guard; focus is only moved when nothing else
+  holds it; the summary heading shows a focus outline; placeholders use the full muted colour
+  (6.2:1). Deliberate and now recorded: focus calls scroll the target into view (WCAG 2.4.11),
+  and the question on the back face is set in the display face like the front.

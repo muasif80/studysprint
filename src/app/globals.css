@@ -96,7 +96,7 @@ body {
     color: var(--color-ink);
   }
   .field::placeholder {
-    color: color-mix(in srgb, var(--color-muted) 85%, var(--color-card));
+    color: var(--color-muted);
   }
   .field:focus-visible {
     border-color: var(--color-accent);

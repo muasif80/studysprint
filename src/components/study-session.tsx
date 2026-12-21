@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useReducer, useRef, useState, useTransition } from "react";
-import type { MouseEvent } from "react";
 import { answerCardAction } from "@/app/actions";
 import { Flashcard } from "@/components/flashcard";
 import { StudySummary } from "@/components/study-summary";
@@ -31,7 +30,8 @@ export function StudySession({ deckId, deckName, cards }: Props) {
   );
   const [state, dispatch] = useReducer(reduceSession, cards.map((c) => c.id), startSession);
   const [pending, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
+  // An object, not a string: a repeated identical failure must still re-announce and refocus.
+  const [error, setError] = useState<{ message: string } | null>(null);
   const [arming, setArming] = useState(false);
   const armTimer = useRef<number | null>(null);
   const interacted = useRef(false);
@@ -46,9 +46,12 @@ export function StudySession({ deckId, deckName, cards }: Props) {
   useEffect(() => () => window.clearTimeout(armTimer.current ?? undefined), []);
 
   // After each step, put keyboard focus on the next thing to press (or on the summary).
-  // Not on first render: the page should start at its heading.
+  // Not on first render (the page should start at its heading), and not when the user has
+  // already moved focus somewhere else while the button they pressed was unmounting.
   useEffect(() => {
     if (!interacted.current || arming) return;
+    const active = document.activeElement;
+    if (active && active !== document.body) return;
     if (state.finished) {
       summaryRef.current?.focus();
       return;
@@ -67,9 +70,8 @@ export function StudySession({ deckId, deckName, cards }: Props) {
     armTimer.current = window.setTimeout(() => setArming(false), ARM_DELAY_MS);
   }
 
-  function grade(event: MouseEvent<HTMLButtonElement>, value: Answer) {
-    // detail > 1 is the second click of a double click: never grade on it.
-    if (event.detail > 1 || !current || pending || arming) return;
+  function grade(value: Answer) {
+    if (!current || pending || arming) return;
     interacted.current = true;
     const cardId = current.id;
     startTransition(async () => {
@@ -78,11 +80,11 @@ export function StudySession({ deckId, deckName, cards }: Props) {
         result = await answerCardAction(cardId, value);
       } catch (cause) {
         console.error("answerCardAction threw", cause);
-        setError(SAVE_FAILED);
+        setError({ message: SAVE_FAILED });
         return;
       }
       if (!result.ok) {
-        setError(result.error);
+        setError({ message: result.error });
         return;
       }
       setError(null);
@@ -131,7 +133,7 @@ export function StudySession({ deckId, deckName, cards }: Props) {
               <button
                 type="button"
                 disabled={pending || arming}
-                onClick={(e) => grade(e, "wrong")}
+                onClick={() => grade("wrong")}
                 className={`${gradeBtn} btn-missed`}
               >
                 Missed it
@@ -140,7 +142,7 @@ export function StudySession({ deckId, deckName, cards }: Props) {
                 ref={gotItRef}
                 type="button"
                 disabled={pending || arming}
-                onClick={(e) => grade(e, "correct")}
+                onClick={() => grade("correct")}
                 className={`${gradeBtn} btn-primary`}
               >
                 Got it
@@ -153,7 +155,7 @@ export function StudySession({ deckId, deckName, cards }: Props) {
           )}
           {error ? (
             <p ref={errorRef} tabIndex={-1} role="alert" className="text-sm font-medium text-rule">
-              {error}
+              {error.message}
             </p>
           ) : null}
         </section>
