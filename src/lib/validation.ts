@@ -16,9 +16,15 @@ function asTrimmedString(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
+/** Count characters the way Postgres char_length does (code points, not UTF-16 units). */
+function charLength(value: string): number {
+  return Array.from(value).length;
+}
+
 function sideError(label: "Front" | "Back", value: string): string | undefined {
-  if (value.length === 0) return `${label} is required`;
-  if (value.length > CARD_SIDE_MAX) return `${label} must be ${CARD_SIDE_MAX} characters or fewer`;
+  const length = charLength(value);
+  if (length === 0) return `${label} is required`;
+  if (length > CARD_SIDE_MAX) return `${label} must be ${CARD_SIDE_MAX} characters or fewer`;
   return undefined;
 }
 
@@ -36,10 +42,11 @@ export function validateCard(input: { front?: unknown; back?: unknown }): CardRe
 
 export function validateDeckName(input: unknown): DeckNameResult {
   const name = asTrimmedString(input);
-  if (name.length === 0) {
+  const length = charLength(name);
+  if (length === 0) {
     return { ok: false, error: "Deck name is required" };
   }
-  if (name.length > DECK_NAME_MAX) {
+  if (length > DECK_NAME_MAX) {
     return { ok: false, error: `Deck name must be ${DECK_NAME_MAX} characters or fewer` };
   }
   return { ok: true, name };

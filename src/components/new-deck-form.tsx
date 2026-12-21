@@ -9,8 +9,8 @@ export function NewDeckForm() {
   const [state, formAction, pending] = useActionState(createDeckAction, initialState);
 
   return (
-    // Remount after a successful create so the input clears.
-    <form key={state.createdId ?? "new"} action={formAction} className="flex flex-col gap-3">
+    // React resets this uncontrolled form after each action; defaultValue restores the name on error.
+    <form action={formAction} className="flex flex-col gap-3">
       <label htmlFor="deck-name" className="text-sm font-medium text-muted">
         Deck name
       </label>

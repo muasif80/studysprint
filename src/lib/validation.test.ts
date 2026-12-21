@@ -64,6 +64,15 @@ describe("validateCard", () => {
       errors: { front: "Front is required", back: "Back is required" },
     });
   });
+
+  it("counts characters like Postgres: 200 emoji are accepted, 201 are rejected", () => {
+    const ok = "😀".repeat(200);
+    expect(validateCard({ front: ok, back: "x" })).toEqual({ ok: true, front: ok, back: "x" });
+    expect(validateCard({ front: "x", back: "😀".repeat(201) })).toEqual({
+      ok: false,
+      errors: { back: "Back must be 200 characters or fewer" },
+    });
+  });
 });
 
 describe("validateDeckName", () => {
@@ -97,5 +106,14 @@ describe("validateDeckName", () => {
 
   it("treats a missing value as empty", () => {
     expect(validateDeckName(null)).toEqual({ ok: false, error: "Deck name is required" });
+  });
+
+  it("counts characters like Postgres: 80 emoji are accepted, 81 are rejected", () => {
+    const name = "😀".repeat(80);
+    expect(validateDeckName(name)).toEqual({ ok: true, name });
+    expect(validateDeckName("😀".repeat(81))).toEqual({
+      ok: false,
+      error: "Deck name must be 80 characters or fewer",
+    });
   });
 });
