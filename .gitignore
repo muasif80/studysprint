@@ -3,3 +3,11 @@ node_modules
 .next
 .vercel
 .DS_Store
+
+# build and tooling extras
+/coverage
+/out
+*.pem
+npm-debug.log*
+*.tsbuildinfo
+next-env.d.ts
