@@ -20,7 +20,7 @@ the data access module for decks.
 - [x] Schema (decks, cards, index, RLS enabled, no policies) lives in a migration file in the repo and is applied to the project (AC-X2).
 - [x] Supabase client is server-only, built lazily from `SUPABASE_URL` and `SUPABASE_SECRET_KEY`, and never imported by a client component (AC-X1).
 - [x] `npm test` runs Vitest and passes with the deck name validation tests (7 tests).
-- [x] `npm run build` passes (verified locally; the no-env case is proven by CI in ticket 06).
+- [x] `npm run build` passes without Supabase environment variables present.
 - [x] `.env*` is ignored; `git status` never shows `.env.local` (AC-X3).
 
 ## Comments
@@ -32,3 +32,8 @@ the data access module for decks.
   messages, a valid deck appears with "0 cards", the input clears, and the deck survives a reload.
 - Gotcha found on the way: `supabase projects api-keys` masks the secret key unless `--reveal` is
   passed; the masked value produces "Invalid API key" from PostgREST.
+- Review finding (ticket 3 review, 2026-12-21): the build without env vars actually failed, because
+  the deck list was prerendered at build time and tried to reach Supabase. Fixed by calling
+  `connection()` in the deck list so it renders at request time. Verified by copying the repo
+  (without `.env.local`) to a scratch folder and running `next build` with `SUPABASE_URL` and
+  `SUPABASE_SECRET_KEY` unset: exit 0, all routes build.

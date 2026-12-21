@@ -18,8 +18,8 @@ export function AddCardForm({ action }: Props) {
   const backError = state.errors?.back;
 
   return (
-    // Remount after a successful create so both inputs clear.
-    <form key={state.createdId ?? "new"} action={formAction} className="flex flex-col gap-4">
+    // React resets this uncontrolled form after each action; defaultValue restores values on error.
+    <form action={formAction} className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
         <label htmlFor="card-front" className="text-sm font-medium text-muted">
           Front (question)
@@ -29,7 +29,7 @@ export function AddCardForm({ action }: Props) {
           name="front"
           type="text"
           autoComplete="off"
-          defaultValue={state.errors ? state.values?.front : ""}
+          defaultValue={state.errors || state.formError ? state.values?.front : ""}
           placeholder="hola"
           aria-invalid={frontError ? true : undefined}
           aria-describedby={frontError ? "card-front-error" : undefined}
@@ -51,7 +51,7 @@ export function AddCardForm({ action }: Props) {
           name="back"
           type="text"
           autoComplete="off"
-          defaultValue={state.errors ? state.values?.back : ""}
+          defaultValue={state.errors || state.formError ? state.values?.back : ""}
           placeholder="hello"
           aria-invalid={backError ? true : undefined}
           aria-describedby={backError ? "card-back-error" : "card-back-hint"}
@@ -67,6 +67,12 @@ export function AddCardForm({ action }: Props) {
           </p>
         )}
       </div>
+
+      {state.formError ? (
+        <p role="alert" className="text-sm font-medium text-red-700">
+          {state.formError}
+        </p>
+      ) : null}
 
       <button
         type="submit"

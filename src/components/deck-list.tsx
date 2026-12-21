@@ -1,8 +1,11 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { listDecks } from "@/lib/decks";
 import { cardCountLabel } from "@/lib/format";
 
 export async function DeckList() {
+  // Render at request time only: never during `next build`, which has no database credentials.
+  await connection();
   const decks = await listDecks();
 
   if (decks.length === 0) {
