@@ -1,23 +1,204 @@
 @import "tailwindcss";
 
-/* Calm study palette: warm off-white paper, dark ink, one accent (burnt orange). */
+/* Paper index cards and a pen: warm off-white paper, dark ink, pen blue as the one accent,
+   and the red top rule of an index card used only where it means something. */
 @theme {
-  --color-paper: #faf6ef;
-  --color-card: #ffffff;
-  --color-ink: #1f1b16;
-  --color-muted: #6b6257;
-  --color-line: #e7dfd3;
-  --color-accent: #c2410c;
-  --color-accent-dark: #9a3412;
+  --color-paper: #f4f0e8;
+  --color-card: #fffdf9;
+  --color-ink: #23201b;
+  --color-muted: #675f56;
+  --color-line: #ddd4c4;
+  --color-accent: #1f3fae;
+  --color-accent-dark: #172f86;
+  --color-rule: #b3301d;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), "Iowan Old Style", Georgia, serif;
 }
 
-html {
+html,
+body {
   background: var(--color-paper);
 }
 
 body {
-  background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0 1.25rem;
+    border-radius: 0.75rem;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.25;
+    transition: background-color 150ms, border-color 150ms;
+  }
+  .btn:focus-visible,
+  .link:focus-visible,
+  .row-link:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .btn-lg {
+    min-height: 3.5rem;
+    font-size: 1.125rem;
+  }
+  .btn-primary {
+    background: var(--color-accent);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-accent-dark);
+  }
+  .btn-secondary {
+    background: var(--color-card);
+    color: var(--color-ink);
+    border: 1.5px solid var(--color-line);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    border-color: var(--color-ink);
+  }
+  .btn-missed {
+    background: var(--color-card);
+    color: var(--color-rule);
+    border: 2px solid var(--color-rule);
+  }
+  .btn-missed:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-rule) 8%, var(--color-card));
+  }
+
+  .field {
+    min-height: 3rem;
+    width: 100%;
+    border: 1.5px solid var(--color-line);
+    border-radius: 0.75rem;
+    background: var(--color-card);
+    padding: 0 0.875rem;
+    font-size: 1rem;
+    color: var(--color-ink);
+  }
+  .field::placeholder {
+    color: color-mix(in srgb, var(--color-muted) 65%, transparent);
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 25%, transparent);
+  }
+  .field[aria-invalid="true"] {
+    border-color: var(--color-rule);
+  }
+
+  .link {
+    color: var(--color-accent);
+    font-weight: 500;
+    text-underline-offset: 3px;
+    border-radius: 0.25rem;
+  }
+  .link:hover {
+    text-decoration: underline;
+  }
+
+  /* A ruled list row: hairline separators instead of a card around every item. */
+  .row-link {
+    display: flex;
+    min-height: 3.5rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 0.5rem;
+    border-radius: 0.5rem;
+  }
+  .row-link:hover {
+    background: var(--color-card);
+  }
+
+  .box-badge {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 9999px;
+    padding: 0.125rem 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-accent-dark);
+    background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  }
+
+  /* The index card: ruled lines every 2.5rem and a red rule under the first band. */
+  .index-card {
+    --gap: 2.5rem;
+    position: relative;
+    border: 1px solid var(--color-line);
+    border-radius: 0.5rem;
+    background-color: var(--color-card);
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0 calc(var(--gap) - 1px),
+      var(--color-line) calc(var(--gap) - 1px) var(--gap)
+    );
+    background-position: 0 0.25rem;
+  }
+  .index-card::before {
+    content: "";
+    position: absolute;
+    inset: 2.75rem 0 auto 0;
+    height: 2px;
+    background: var(--color-rule);
+    opacity: 0.85;
+  }
+
+  /* Two more cards peeking out behind the current one: the rest of the deck. */
+  .deck-stack {
+    position: relative;
+    isolation: isolate;
+  }
+  .deck-stack::before,
+  .deck-stack::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1px solid var(--color-line);
+    border-radius: 0.5rem;
+    background: var(--color-card);
+    transform: translate(6px, 6px);
+  }
+  .deck-stack::after {
+    transform: translate(12px, 12px);
+    opacity: 0.7;
+  }
+
+  /* The flip answers the Reveal tap. Both faces share one grid cell. */
+  .flip-scene {
+    perspective: 1400px;
+  }
+  .flip-card {
+    display: grid;
+    transform-style: preserve-3d;
+    transition: transform 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .flip-card.is-flipped {
+    transform: rotateY(180deg);
+  }
+  .flip-face {
+    grid-area: 1 / 1;
+    backface-visibility: hidden;
+  }
+  .flip-back {
+    transform: rotateY(180deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flip-card {
+      transition: none;
+    }
+  }
 }
