@@ -37,8 +37,10 @@ describe("updateCardBox", () => {
     await expect(updateCardBox("c1", 3, 2)).rejects.toBeInstanceOf(CardChangedError);
   });
 
-  it("surfaces a database error as a plain Error", async () => {
+  it("surfaces a database error as a plain Error, not as a conflict", async () => {
     stub.state.error = { message: "connection reset" };
-    await expect(updateCardBox("c1", 3, 2)).rejects.toThrow("connection reset");
+    const failure = updateCardBox("c1", 3, 2);
+    await expect(failure).rejects.toThrow("connection reset");
+    await expect(failure).rejects.not.toBeInstanceOf(CardChangedError);
   });
 });

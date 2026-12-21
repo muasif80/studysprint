@@ -37,8 +37,9 @@ changes: the tests from tickets 1 to 3 pass unchanged.
   globals.css so each component stays short. No logic or test changed.
 - Verified with Playwright at 360 x 740 and 1280 x 800: no horizontal scroll on any screen,
   Study, Reveal, Got it and Missed it are 56 px tall, the back face's text is absent from the
-  DOM until Reveal, focus moves to Got it after Reveal, and the first tab stop shows a focus ring. Contrast
-  measured for every text and background pair: lowest is 5.5:1 (muted on paper, rule on paper).
+  DOM until Reveal, focus moves to Got it after Reveal, and the first tab stop shows a focus
+  ring. Contrast measured for every text and background pair: lowest is 5.5:1 (muted on paper,
+  rule on paper).
 - Review of this ticket (fresh-context reviewer, 2026-12-21) asked for changes, all fixed in the
   follow-up commit: zero counts in the box row had been set at 60 percent opacity (2.6:1) and now
   use the full muted colour (6.2:1); text links are 44 px tall tap targets; the double-tap guard
@@ -53,8 +54,15 @@ changes: the tests from tickets 1 to 3 pass unchanged.
   it count, which is the conventional meaning of that colour.
 - Third pass (same day): a repeated identical save failure now re-announces and refocuses the
   message (the error is stored as a new object each time); the compare-and-set write has its
-  own tests with a stubbed query builder (`src/lib/cards.test.ts`); the double-click `detail`
-  check was dropped as redundant with the 600 ms guard; focus is only moved when nothing else
-  holds it; the summary heading shows a focus outline; placeholders use the full muted colour
-  (6.2:1). Deliberate and now recorded: focus calls scroll the target into view (WCAG 2.4.11),
-  and the question on the back face is set in the display face like the front.
+  own tests with a stubbed query builder (`src/lib/cards.test.ts`); focus is only moved when
+  nothing else holds it; the summary heading shows a focus outline; placeholders use the full
+  muted colour (6.2:1). Deliberate and now recorded: focus calls scroll the target into view
+  (WCAG 2.4.11), and the question on the back face is set in the display face like the front.
+- Double-tap guard, final position after two reviewers pulled in opposite directions: both the
+  600 ms disabled window and the `event.detail > 1` check stay. The window alone misses a slow
+  OS double-click setting (up to about 900 ms on Windows); the detail check alone misses a
+  second tap that the OS does not pair. The cost of keeping both is that a deliberate tap inside
+  the OS double-click window is dropped and has to be repeated; a wrong grade cannot be undone,
+  so that is the safer failure. The focus and both double-click paths were checked in a real
+  browser with Playwright (the unit suite has no DOM library); the repeated-failure refocus
+  rests on the React semantics of a new state object, not on a test.

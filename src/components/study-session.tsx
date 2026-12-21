@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useReducer, useRef, useState, useTransition } from "react";
+import type { MouseEvent } from "react";
 import { answerCardAction } from "@/app/actions";
 import { Flashcard } from "@/components/flashcard";
 import { StudySummary } from "@/components/study-summary";
@@ -19,8 +20,12 @@ export type StudyCardView = {
 type Props = { deckId: string; deckName: string; cards: StudyCardView[] };
 
 const SAVE_FAILED = "Could not save right now. Please try again in a moment.";
-// The grading buttons take the place of Reveal, so for a little longer than a double-click
-// window they stay disabled: a double tap on Reveal must never grade the card.
+// The grading buttons take the place of Reveal, so a double tap on Reveal must never grade the
+// card. Two guards, because neither covers every platform alone: the pair stays disabled for
+// 600 ms after Reveal, and the second click of a double click (event.detail > 1, which the OS
+// may still report after 600 ms on a slow double-click setting) is ignored. The trade-off is
+// that a deliberate second tap inside the OS double-click window is dropped and must be
+// repeated; a wrong grade cannot be undone, a dropped tap can.
 const ARM_DELAY_MS = 600;
 
 export function StudySession({ deckId, deckName, cards }: Props) {
@@ -70,8 +75,8 @@ export function StudySession({ deckId, deckName, cards }: Props) {
     armTimer.current = window.setTimeout(() => setArming(false), ARM_DELAY_MS);
   }
 
-  function grade(value: Answer) {
-    if (!current || pending || arming) return;
+  function grade(event: MouseEvent<HTMLButtonElement>, value: Answer) {
+    if (event.detail > 1 || !current || pending || arming) return;
     interacted.current = true;
     const cardId = current.id;
     startTransition(async () => {
@@ -133,7 +138,7 @@ export function StudySession({ deckId, deckName, cards }: Props) {
               <button
                 type="button"
                 disabled={pending || arming}
-                onClick={() => grade("wrong")}
+                onClick={(e) => grade(e, "wrong")}
                 className={`${gradeBtn} btn-missed`}
               >
                 Missed it
@@ -142,7 +147,7 @@ export function StudySession({ deckId, deckName, cards }: Props) {
                 ref={gotItRef}
                 type="button"
                 disabled={pending || arming}
-                onClick={() => grade("correct")}
+                onClick={(e) => grade(e, "correct")}
                 className={`${gradeBtn} btn-primary`}
               >
                 Got it
